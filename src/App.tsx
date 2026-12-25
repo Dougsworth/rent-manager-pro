@@ -31,6 +31,7 @@ import BorrowerProfile from './pages/BorrowerProfile';
 import Reminders from './pages/Reminders';
 import Pricing from './pages/Pricing';
 import Strata from './pages/Strata';
+import Start from './pages/Start';
 
 function App() {
   // Public payment route — no auth required
@@ -44,6 +45,9 @@ function App() {
       </>
     );
   }
+
+  // Prototype of the new front door. Works signed in or out, saves nothing to the database.
+  if (window.location.pathname === '/start') return <Start />;
 
   const { user, loading, isTenant } = useAuth();
 
