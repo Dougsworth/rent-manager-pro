@@ -3,7 +3,7 @@ import { LegalLayout } from './PrivacyPolicy';
 
 export default function TermsOfService() {
   return (
-    <LegalLayout title="Terms of Service" updated="November 6, 2026">
+    <LegalLayout title="Terms of Service" updated="December 25, 2026">
       <SEO
         title="Terms of Service"
         description="The terms for using EasyCollect to track rent, loans and payments."
@@ -62,9 +62,15 @@ export default function TermsOfService() {
       </section>
 
       <section>
-        <h2>6. Free Plan and Pricing</h2>
+        <h2>6. Plans and Pricing</h2>
         <p>
-          EasyCollect is currently free to use. We plan to introduce a paid Pro plan in the future. Any pricing changes will be communicated in advance and will not affect your existing data.
+          EasyCollect is free for up to 3 tenants or loans. Paid plans and their current prices are listed on the <a href="/pricing">prices page</a>, in Jamaican dollars. Prices for per unit, per lot and per loan plans follow what your account holds.
+        </p>
+        <p>
+          Paid plans begin with a 30 day free period. After that we send an invoice each month or year, payable by bank transfer or Lynk. Nothing is charged automatically. If an invoice is not paid, the account returns to the Free plan: you keep your records and can export them, but you cannot add tenants or loans beyond the Free limit until it is paid.
+        </p>
+        <p>
+          We will tell you at least 30 days before any price change takes effect. Fees already paid are not refunded when you cancel, and your plan runs to the end of the period you paid for.
         </p>
       </section>
 
@@ -90,7 +96,14 @@ export default function TermsOfService() {
       </section>
 
       <section>
-        <h2>10. Contact</h2>
+        <h2>10. Governing Law</h2>
+        <p>
+          These terms are governed by the laws of Jamaica, and any dispute about them is to be heard by the courts of Jamaica.
+        </p>
+      </section>
+
+      <section>
+        <h2>11. Contact</h2>
         <p>
           If you have any questions about these terms, please contact us at{' '}
           <a href="mailto:support@easycollectja.com">support@easycollectja.com</a>.

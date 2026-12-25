@@ -38,7 +38,7 @@ export function LegalLayout({ title, updated, children }: { title: string; updat
 
 export default function PrivacyPolicy() {
   return (
-    <LegalLayout title="Privacy Policy" updated="November 6, 2026">
+    <LegalLayout title="Privacy Policy" updated="December 25, 2026">
       <SEO
         title="Privacy Policy"
         description="How EasyCollect collects, uses and protects your information."
@@ -74,7 +74,7 @@ export default function PrivacyPolicy() {
           Your data is stored using Supabase, which provides encryption at rest and in transit. Database access rules limit each account to its own records. Passwords are hashed and never stored in plain text.
         </p>
         <p>
-          Payment proof images and lease documents are kept in Supabase Storage under randomly generated file names. Anyone who has the direct link to one of these files can open it, so please do not share those links.
+          Payment proof images and lease documents are kept in private storage. They cannot be opened by link. When a landlord, or the signed in tenant who sent a proof, opens a file, the app creates a link for that one file that stops working after ten minutes. A person paying from a pay link can upload a proof but cannot view any stored file.
         </p>
         <p>
           We do not hold or move your money. EasyCollect is a payment tracking and verification platform. Tenants submit proof of payment (for example, bank transfer screenshots), which landlords verify manually. If a landlord turns on online payments, card payments are processed by HandyPay, not by EasyCollect.
@@ -95,6 +95,9 @@ export default function PrivacyPolicy() {
         <h2>5. Your Rights</h2>
         <p>
           You can view and update your personal information in your account settings. To get a full export of your data, or to have your account and data deleted, contact us and we will handle it. You may opt out of non-essential email notifications in your notification settings.
+        </p>
+        <p>
+          EasyCollect is operated from Jamaica and handles personal data in line with the Data Protection Act, 2020. That includes your right to ask what we hold about you, to have it corrected, and to have it deleted where the law allows. If you are a tenant or borrower whose details were entered by a landlord or lender, you can make the same request to us and we will work with them to answer it.
         </p>
       </section>
 

@@ -112,3 +112,42 @@ The output will be in the `dist/` directory. Deploy to any static hosting provid
 - [ ] Test payment reminder email
 - [ ] Test AI chat functionality
 - [ ] Test public payment link and proof upload
+
+## Releasing private files, plans and strata (migrations 026 and 027)
+
+Do these in order. Nothing here runs by itself.
+
+1. **Back up first.** In Supabase, take a backup or confirm point in time recovery is on.
+2. **Run `supabase/migrations/025_security_and_rls_hardening.sql` if it has not been applied.** On 25 December 2026 the live database still showed the old public read rule for proofs, so 025 had not been run there.
+3. **Run `supabase/migrations/026_private_proofs_and_documents.sql`.** Both storage buckets become private. The old app keeps accepting uploads; proof and lease previews pause until step 5.
+4. **Run `supabase/migrations/027_plans_and_strata.sql`.** Adds `subscriptions`, `plan_requests` and `properties.kind`. Accounts already holding more than 3 tenants or loans keep their current count on Free (`cap_override`).
+5. **Deploy the app** (merge to main).
+6. **Deploy the email function:** `supabase functions deploy notify-plan-request`. Optional: `supabase secrets set PLAN_REQUESTS_TO=you@yourdomain.com` (defaults to support@easycollectja.com).
+7. **In Supabase Auth settings, set the minimum password length to 8** to match the app.
+8. **Check by hand:**
+   - Open an old proof image URL from before the change in a private window. It must fail.
+   - As a landlord, open Payments, Pending Proofs: images load. Open a tenant, view a lease: it opens.
+   - From a pay link on a phone, upload a proof: it sends, and the landlord sees it.
+   - Settings, Plan: usage shows. Ask for a plan: a row appears in `plan_requests` and the email arrives.
+   - Add a strata complex, two lots, one owner; raise a levy; download a statement.
+
+### Switching a customer on after they pay
+
+```sql
+insert into public.subscriptions (landlord_id, plan, status, billing, renews_on)
+values ('<account id>', 'manager', 'active', 'monthly', current_date + 30)
+on conflict (landlord_id) do update
+  set plan = excluded.plan, status = 'active', billing = excluded.billing, renews_on = excluded.renews_on;
+
+update public.plan_requests set status = 'paid' where id = '<request id>';
+```
+
+For a 30 day trial use `status = 'trial'` and `trial_ends_on = current_date + 30`.
+
+### Known limits of this release
+
+- Plan limits are checked in the app, not in the database. Someone determined could add past the Free limit through the API. Add a database trigger before relying on limits for revenue protection.
+- Billing is by hand: you send the invoice and switch the plan on. Fine for the first customers; replace with a payment link once volume justifies it.
+- An account with both rentals and a strata complex shares one recurring invoice wording. Set the wording in Settings, Recurring invoices.
+- Owners are added on the Tenants page and the form still says tenant.
+- Separate the Stackd tables from this database before holding paying customers' records here.

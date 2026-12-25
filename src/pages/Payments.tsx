@@ -390,14 +390,20 @@ export default function Payments() {
                   const busy = actionLoading === proof.id;
                   return (
                     <li key={proof.id} className="grid grid-cols-[88px_minmax(0,1fr)] gap-x-4 gap-y-3 border-t border-rule py-4 sm:grid-cols-[120px_minmax(0,1fr)]">
-                      <button
-                        type="button"
-                        onClick={() => setImageModal(proof.image_url)}
-                        aria-label={`View proof from ${proof.tenant_first_name} ${proof.tenant_last_name}`}
-                        className="row-span-2 h-[88px] w-[88px] cursor-zoom-in overflow-hidden border border-rule transition-opacity duration-100 hover:opacity-85 sm:h-[120px] sm:w-[120px]"
-                      >
-                        <img src={proof.image_url} alt="" className="h-full w-full object-cover" />
-                      </button>
+                      {proof.view_url ? (
+                        <button
+                          type="button"
+                          onClick={() => setImageModal(proof.view_url)}
+                          aria-label={`View proof from ${proof.tenant_first_name} ${proof.tenant_last_name}`}
+                          className="row-span-2 h-[88px] w-[88px] cursor-zoom-in overflow-hidden border border-rule transition-opacity duration-100 hover:opacity-85 sm:h-[120px] sm:w-[120px]"
+                        >
+                          <img src={proof.view_url} alt="" className="h-full w-full object-cover" />
+                        </button>
+                      ) : (
+                        <p className="row-span-2 flex h-[88px] w-[88px] items-center border border-rule p-2 text-[13px] leading-snug text-quiet sm:h-[120px] sm:w-[120px]">
+                          Image did not load. Refresh to try again.
+                        </p>
+                      )}
 
                       <div className="min-w-0">
                         <div className="flex items-baseline justify-between gap-4">

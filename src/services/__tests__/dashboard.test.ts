@@ -3,24 +3,20 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 let fromCallResponses: { data: unknown; error: unknown; count?: number }[] = [];
 let fromCallIdx = 0;
 
-const mockChain: Record<string, any> = {};
 const chainMethods = ['select', 'eq', 'gte', 'lte', 'order', 'limit'];
 
-for (const m of chainMethods) {
-  mockChain[m] = vi.fn().mockReturnValue(mockChain);
+/** Each from() call gets its own chain, so queries run side by side keep their own results. */
+function makeChain(response: { data: unknown; error: unknown; count?: number }) {
+  const chain: Record<string, any> = {};
+  for (const m of chainMethods) chain[m] = vi.fn().mockReturnValue(chain);
+  chain.then = (resolve: any) =>
+    Promise.resolve({ data: response.data, error: response.error, count: response.count }).then(resolve);
+  return chain;
 }
 
 vi.mock('@/lib/supabase', () => ({
   supabase: {
-    from: vi.fn(() => {
-      const response = fromCallResponses[fromCallIdx] ?? { data: [], error: null };
-      fromCallIdx++;
-      Object.defineProperty(mockChain, 'then', {
-        value: (resolve: any) => Promise.resolve({ data: response.data, error: response.error, count: response.count }).then(resolve),
-        configurable: true, writable: true,
-      });
-      return mockChain;
-    }),
+    from: vi.fn(() => makeChain(fromCallResponses[fromCallIdx++] ?? { data: [], error: null })),
   },
 }));
 
@@ -28,9 +24,6 @@ beforeEach(() => {
   vi.clearAllMocks();
   fromCallIdx = 0;
   fromCallResponses = [];
-  for (const m of chainMethods) {
-    mockChain[m] = vi.fn().mockReturnValue(mockChain);
-  }
 });
 
 import { getDashboardStats, getRecentPayments, getOverdueTenants } from '../dashboard';

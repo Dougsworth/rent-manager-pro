@@ -11,7 +11,7 @@ interface SEOProps {
 const SITE_NAME = 'EasyCollect';
 const SITE_URL = 'https://easycollectja.com';
 const DEFAULT_DESCRIPTION =
-  'Rent and loan tracking for landlords and lenders in Jamaica. Send pay links, collect proof of payment, send reminders and see who owes you at a glance. Free for now.';
+  'Rent and loan tracking for landlords and lenders in Jamaica. Send pay links, collect proof of payment, send reminders and see who owes you at a glance. Free for your first 3 tenants or loans.';
 const OG_IMAGE = `${SITE_URL}/og-image.png`;
 
 export default function SEO({

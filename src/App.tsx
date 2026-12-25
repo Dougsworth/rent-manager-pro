@@ -29,6 +29,8 @@ import Borrowers from './pages/Borrowers';
 import TenantProfile from './pages/TenantProfile';
 import BorrowerProfile from './pages/BorrowerProfile';
 import Reminders from './pages/Reminders';
+import Pricing from './pages/Pricing';
+import Strata from './pages/Strata';
 
 function App() {
   // Public payment route — no auth required
@@ -66,6 +68,7 @@ function App() {
         <Route path="/signup" element={<Signup />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/pricing" element={<Pricing />} />
         <Route path="/privacy" element={<PrivacyPolicy />} />
         <Route path="/terms" element={<TermsOfService />} />
         <Route path="/email-verified" element={<EmailVerified />} />
@@ -108,6 +111,8 @@ function App() {
         <Route path="/loans" element={<Loans />} />
         <Route path="/borrowers" element={<Borrowers />} />
         <Route path="/calendar" element={<Calendar />} />
+        <Route path="/strata" element={<Strata />} />
+        <Route path="/pricing" element={<Navigate to="/settings?section=billing" replace />} />
         <Route path="/receipt/:id" element={<Receipt />} />
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>

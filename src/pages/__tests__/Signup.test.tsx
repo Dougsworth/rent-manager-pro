@@ -40,8 +40,8 @@ describe('Signup', () => {
 
     await user.click(screen.getByRole('button', { name: /create account/i }));
 
-    // The hint under the field also says "at least 6 characters", so check the error itself
-    expect(await screen.findByRole('alert')).toHaveTextContent(/at least 6 characters/i);
+    // The hint under the field also says "at least 8 characters", so check the error itself
+    expect(await screen.findByRole('alert')).toHaveTextContent(/at least 8 characters/i);
     expect(mockSignUp).not.toHaveBeenCalled();
   });
 

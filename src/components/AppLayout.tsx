@@ -30,6 +30,7 @@ const groups = [
     label: "Places and records",
     items: [
       { name: "Properties", href: "/properties" },
+      { name: "Strata", href: "/strata" },
       { name: "Calendar", href: "/calendar" },
       { name: "Reports", href: "/reports" },
       { name: "Activity", href: "/activity-log" },

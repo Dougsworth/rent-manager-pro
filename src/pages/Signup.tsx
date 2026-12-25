@@ -76,7 +76,7 @@ export default function Signup() {
         path="/signup"
       />
       <h1 className="display text-[40px] font-bold leading-[1.05]">Create your account</h1>
-      <p className="mt-2 text-[15px] text-quiet">EasyCollect is free for now. No card needed.</p>
+      <p className="mt-2 text-[15px] text-quiet">Free for your first 3 tenants or loans. No card needed.</p>
 
       <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-5">
         <div className="grid grid-cols-2 gap-3">
@@ -101,7 +101,7 @@ export default function Signup() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
-          <p id="password-hint" className="mt-1.5 text-[13.5px] text-quiet">At least 6 characters.</p>
+          <p id="password-hint" className="mt-1.5 text-[13.5px] text-quiet">At least 8 characters.</p>
         </div>
         <PasswordInput
           id="confirmPassword"

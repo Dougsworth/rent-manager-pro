@@ -6,7 +6,9 @@ const mockChain = {
   insert: vi.fn().mockReturnThis(),
   update: vi.fn().mockReturnThis(),
   eq: vi.fn().mockReturnThis(),
+  in: vi.fn().mockReturnThis(),
   order: vi.fn().mockReturnThis(),
+  limit: vi.fn().mockReturnThis(),
   single: vi.fn().mockReturnThis(),
 };
 
@@ -57,16 +59,18 @@ describe('createPayment', () => {
     expect(supabase.from).toHaveBeenCalledWith('invoices');
   });
 
-  it('does not update invoice when no invoice_id', async () => {
+  it('looks for a matching unpaid invoice when no invoice_id, and leaves invoices alone when none match', async () => {
+    // Every query in this mock resolves to the same row, which has no amount equal to the payment.
     mockResolve({ id: 'p3', amount: 40000 });
     const { supabase } = await import('@/lib/supabase');
-    const callsBefore = (supabase.from as ReturnType<typeof vi.fn>).mock.calls.length;
 
     await createPayment('landlord1', { tenant_id: 't1', amount: 40000 });
 
-    // Only one from() call (for payments insert), not two
-    const callsAfter = (supabase.from as ReturnType<typeof vi.fn>).mock.calls.length;
-    expect(callsAfter - callsBefore).toBe(1);
+    // It searched unpaid invoices for this tenant
+    expect(supabase.from).toHaveBeenCalledWith('invoices');
+    expect(mockChain.in).toHaveBeenCalledWith('status', ['pending', 'overdue']);
+    // and, with no exact amount match, marked nothing as paid
+    expect(mockChain.update).not.toHaveBeenCalled();
   });
 });
 

@@ -8,7 +8,7 @@ web
 
 ## Users
 
-Jamaicans collecting money they are owed, weighted equally between two kinds of people: small landlords collecting rent, and private lenders tracking personal loans. They run this alongside a day job, usually from a phone, and often have a handful of tenants or borrowers rather than a portfolio.
+Jamaicans collecting money they are owed: small landlords collecting rent, private lenders tracking personal loans, and now property managers and strata corporations collecting for many units or lots. They run this alongside a day job, usually from a phone, and often have a handful of tenants or borrowers rather than a portfolio.
 
 Second audience: the tenant who receives a payment link. They have no account, are on a phone, and just need the amount, where to send it, and a way to show they paid.
 
@@ -32,7 +32,9 @@ Amounts are in Jamaican dollars. Payment is mostly bank transfer with a screensh
 - Stack: React, Vite, Tailwind 4, Supabase. Hosted on Vercel.
 - Terminology: EasyCollect is the product name, on easycollectja.com. Say tenant, borrower, invoice, proof of payment.
 - The native app in `mobile/` is separate and out of scope for this redesign. It should inherit the visual system later.
-- Pricing decision: free today, and Pro is shown as coming soon with no price commitment.
+- Pricing: Free up to 3 tenants or loans, then Landlord, Manager, Strata and Lender plans. Prices live in `src/lib/plans.ts` and nowhere else. Paid by invoice (bank transfer or Lynk), never charged automatically, never a share of collections.
+- Strata: a property can be a strata complex (`properties.kind = 'strata'`). Its units are lots, the monthly amount on a lot is its maintenance fee, the person on a lot is its owner. The Strata page shows arrears lot by lot, raises special levies and makes a statement for each lot.
+- Files: payment proofs and lease documents are in private storage and open only through links that expire after ten minutes.
 
 ## Brand Commitments
 

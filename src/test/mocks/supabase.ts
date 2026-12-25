@@ -47,6 +47,8 @@ export function createMockSupabaseClient(resolvedData: unknown = [], resolvedErr
     from: vi.fn().mockReturnValue({
       upload: vi.fn().mockResolvedValue({ data: { path: 'test.jpg' }, error: null }),
       getPublicUrl: vi.fn().mockReturnValue({ data: { publicUrl: 'https://test.com/test.jpg' } }),
+      createSignedUrl: vi.fn().mockResolvedValue({ data: { signedUrl: 'https://test.com/signed/test.jpg' }, error: null }),
+      createSignedUrls: vi.fn().mockImplementation((paths: string[]) => Promise.resolve({ data: paths.map((path) => ({ path, signedUrl: `https://test.com/signed/${path}`, error: null })), error: null })),
     }),
   };
   const functions = {
