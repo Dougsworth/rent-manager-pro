@@ -6,6 +6,7 @@ import { getLoanPaymentsForLoan } from '@/services/loanPayments';
 import { createLoanPayment } from '@/services/loanPayments';
 import { getBorrowers } from '@/services/borrowers';
 import { createLoanSchema, createLoanPaymentSchema } from '@/schemas';
+import { usePlan } from '@/hooks/usePlan';
 import type { LoanWithBorrower, Borrower, LoanInstallment, LoanDashboardStats } from '@/types/app.types';
 import { PageHeader } from '@/components/PageHeader';
 import { FilterTabs } from '@/components/FilterTabs';
@@ -114,6 +115,8 @@ export default function Loans() {
     { value: 'defaulted' as LoanStatus, label: 'Defaulted', count: loans.filter(l => l.status === 'defaulted').length },
   ];
 
+  const plan = usePlan();
+
   const openCreate = () => { setLoanForm(emptyLoan); setFormError(''); setShowCreate(true); };
 
   const handleCreateLoan = async (e?: React.FormEvent) => {
@@ -122,6 +125,11 @@ export default function Loans() {
     const result = createLoanSchema.safeParse(loanForm);
     if (!result.success) {
       setFormError(result.error.issues[0].message);
+      return;
+    }
+    const overLimit = plan.blocked('person');
+    if (overLimit) {
+      setFormError(`${overLimit} Open Settings, then Plan.`);
       return;
     }
     setCreating(true);
@@ -137,6 +145,7 @@ export default function Loans() {
       toast('Loan created. Its repayment schedule is ready.', 'success');
       setShowCreate(false);
       setLoanForm(emptyLoan);
+      plan.refresh();
       await loadData();
     } catch (err) {
       setFormError('That loan did not save. Check your connection and try again.');

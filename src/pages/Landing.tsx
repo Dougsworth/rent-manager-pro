@@ -48,7 +48,8 @@ const faqs: [string, string][] = [
   ['Do my tenants need an account or an app?', 'No. They get a link, open it in the browser on any phone, see the amount and your bank details, and send their screenshot from there. You can email the link from EasyCollect or copy it into WhatsApp.'],
   ['How does proof of payment work?', 'After paying, the tenant uploads a screenshot of the bank confirmation through their link. You see it under Payments, check it against your account, then approve or reject it. Approving records the payment and emails the tenant a receipt.'],
   ['Can I track loans as well as rent?', 'Yes. Add a borrower, set the amount, interest and term, and EasyCollect lays out the repayment schedule. Record repayments as they come in and you always see what is left and what is late.'],
-  ['What happens when Pro arrives?', 'We will tell you what it costs before anything changes. Your records stay yours either way, and you can export them.'],
+  ['What does it cost?', 'Nothing for your first 3 tenants or loans. Paid plans start at J$2,500 a month for landlords, with per unit prices for property managers, strata complexes and lenders. You pay by bank transfer or Lynk, and we never take a share of what you collect.'],
+  ['Can it handle a strata complex?', 'Yes. Add the complex, its lots and each lot’s monthly maintenance fee. EasyCollect bills every lot each month, lets you raise a special levy in one step, and keeps an arrears list and a statement for each lot.'],
 ];
 
 /** Fades each .m-pop in as it scrolls into view, staggered by --d. */
@@ -107,7 +108,7 @@ export default function Landing() {
           <Link to="/" className="text-[22px] text-white"><BrandLogo /></Link>
           <nav aria-label="Main" className="flex items-center gap-1 text-sm sm:gap-2">
             <a href="#how" className="hidden px-3 py-2 text-white/90 transition-opacity hover:opacity-60 md:block">How it works</a>
-            <a href="#facts" className="hidden px-3 py-2 text-white/90 transition-opacity hover:opacity-60 md:block">Price</a>
+            <Link to="/pricing" className="hidden px-3 py-2 text-white/90 transition-opacity hover:opacity-60 md:block">Prices</Link>
             <a href="#questions" className="hidden px-3 py-2 text-white/90 transition-opacity hover:opacity-60 md:block">Questions</a>
             <Link to="/login" className="px-3 py-2 text-white/90 transition-opacity hover:opacity-60">Log in</Link>
             <Link to="/signup" className="ml-1 inline-flex h-10 items-center rounded-[3px] border border-white/45 px-4 font-medium text-white transition-colors duration-150 hover:bg-white hover:text-shell">
@@ -183,10 +184,13 @@ export default function Landing() {
             <div>
               <h2 id="price-h" className="sr-only">Price</h2>
               <p className="display num text-[96px] font-medium leading-none tracking-[-0.03em] sm:text-[128px]">J$0</p>
-              <p className="mt-3 text-[17px]">Free for now. No card needed.</p>
+              <p className="mt-3 text-[17px]">Free for your first 3 tenants or loans. No card needed.</p>
+              <p className="mt-2 text-[15px] text-quiet">
+                Paid plans start at J$2,500 a month. <Link to="/pricing" className="font-medium text-shell underline underline-offset-4">See the prices</Link>
+              </p>
             </div>
             <ul className="grid gap-6 sm:grid-cols-3">
-              {([[Landmark, 'Money goes straight to your bank'], [ShieldCheck, 'Only you see your records'], [Lock, 'Encrypted end to end']] as const).map(([Icon, text]) => (
+              {([[Landmark, 'Money goes straight to your bank'], [ShieldCheck, 'Only you see your records'], [Lock, 'Encrypted in transit and at rest']] as const).map(([Icon, text]) => (
                 <li key={text} className="border-t border-rule pt-4">
                   <Icon aria-hidden="true" className="h-6 w-6 text-shell" strokeWidth={1.5} />
                   <p className="mt-3 text-[16px] font-medium">{text}</p>
@@ -229,6 +233,7 @@ export default function Landing() {
         <div className={cn(wrap, 'flex flex-col gap-4 border-t border-white/15 py-8 text-[14px] text-shell-ink sm:flex-row sm:items-center sm:justify-between')}>
           <p><span className="font-medium text-white">EasyCollect</span> &copy; {new Date().getFullYear()}. Collect anything, easily.</p>
           <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2">
+            <Link to="/pricing" className="hover:text-white hover:underline">Prices</Link>
             <Link to="/privacy" className="hover:text-white hover:underline">Privacy Policy</Link>
             <Link to="/terms" className="hover:text-white hover:underline">Terms of Service</Link>
             <a href="mailto:support@easycollectja.com" className="hover:text-white hover:underline">support@easycollectja.com</a>

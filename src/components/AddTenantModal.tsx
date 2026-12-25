@@ -6,6 +6,7 @@ import { addTenant } from "@/services/tenants";
 import { addTenantSchema } from "@/schemas";
 import type { PropertyWithUnits } from "@/types/app.types";
 import { formatMoney } from "@/lib/money";
+import { usePlan } from "@/hooks/usePlan";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -56,6 +57,7 @@ export function AddTenantModal({ open, onClose, onSuccess }: AddTenantModalProps
   const [properties, setProperties] = useState<PropertyWithUnits[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const plan = usePlan();
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -76,6 +78,7 @@ export function AddTenantModal({ open, onClose, onSuccess }: AddTenantModalProps
   useEffect(() => {
     if (open && user) {
       getProperties(user.id).then(setProperties).catch(console.error);
+      plan.refresh();
     }
   }, [open, user]);
 
@@ -140,6 +143,12 @@ export function AddTenantModal({ open, onClose, onSuccess }: AddTenantModalProps
     const result = addTenantSchema.safeParse(formData);
     if (!result.success) {
       setError(result.error.issues[0].message);
+      return;
+    }
+
+    const overLimit = plan.blocked('person');
+    if (overLimit) {
+      setError(`${overLimit} Open Settings, then Plan.`);
       return;
     }
 

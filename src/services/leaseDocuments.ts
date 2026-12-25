@@ -1,5 +1,9 @@
 import { supabase } from '@/lib/supabase';
 import type { LeaseDocument } from '@/types/app.types';
+import { safeExtension } from '@/services/paymentProofs';
+
+/** How long a document link stays valid once the landlord opens it. */
+const LINK_SECONDS = 10 * 60;
 
 const BUCKET = 'lease-documents';
 const MAX_SIZE = 10 * 1024 * 1024; // 10 MB
@@ -24,7 +28,7 @@ export async function uploadLeaseDocument(
     throw new Error('Unsupported file type. Accepted: PDF, JPG, PNG, DOC, DOCX.');
   }
 
-  const ext = file.name.split('.').pop();
+  const ext = safeExtension(file.name, 'pdf');
   const storagePath = `${landlordId}/${tenantId}/${crypto.randomUUID()}.${ext}`;
 
   const { error: uploadErr } = await supabase.storage
@@ -32,10 +36,6 @@ export async function uploadLeaseDocument(
     .upload(storagePath, file);
 
   if (uploadErr) throw uploadErr;
-
-  const { data: urlData } = supabase.storage
-    .from(BUCKET)
-    .getPublicUrl(storagePath);
 
   const { data, error } = await supabase
     .from('lease_documents')
@@ -45,7 +45,8 @@ export async function uploadLeaseDocument(
       file_name: file.name,
       file_type: file.type,
       file_size: file.size,
-      file_url: urlData.publicUrl,
+      // The bucket is private. file_url keeps the path; open files with getLeaseDocumentLink.
+      file_url: storagePath,
       storage_path: storagePath,
       document_type: documentType,
     })
@@ -80,4 +81,13 @@ export async function deleteLeaseDocument(documentId: string, storagePath: strin
     .eq('id', documentId);
 
   if (error) throw error;
+}
+
+/** A short lived link to one lease document. Only the landlord who owns it can get one. */
+export async function getLeaseDocumentLink(storagePath: string): Promise<string> {
+  const { data, error } = await supabase.storage
+    .from(BUCKET)
+    .createSignedUrl(storagePath, LINK_SECONDS);
+  if (error || !data?.signedUrl) throw error ?? new Error('That document could not be opened.');
+  return data.signedUrl;
 }

@@ -19,6 +19,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PageHeader } from '@/components/PageHeader';
+import { PlanSection } from '@/components/PlanSection';
 import { useToast } from '@/components/ui/toast';
 import { cn } from '@/lib/utils';
 
@@ -638,25 +639,13 @@ export default function Settings() {
     );
   };
 
-  const renderBillingSection = () => (
-    <>
-      <SectionTitle title="Plan" />
-      <div className="border-t border-rule py-4">
-        <p className="text-lg font-semibold">EasyCollect is free for now.</p>
-        <p className="mt-1 max-w-xl text-[15px] text-quiet">Everything in the app is included. There is nothing to pay and no card on file.</p>
-      </div>
-      <div className="border-t border-rule py-4">
-        <p className="text-[15px] font-semibold">A Pro plan is coming</p>
-        <p className="mt-1 max-w-xl text-[15px] text-quiet">It does not have a price yet. You do not need to do anything now.</p>
-      </div>
-    </>
-  );
+  const renderBillingSection = () => <PlanSection />;
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     setPasswordError('');
-    if (newPassword.length < 6) {
-      setPasswordError('Use at least 6 characters.');
+    if (newPassword.length < 8) {
+      setPasswordError('Use at least 8 characters.');
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -704,7 +693,7 @@ export default function Settings() {
 
   const renderSecuritySection = () => (
     <>
-      <SectionTitle title="Password" description="Choose a new password for signing in. Use at least 6 characters." />
+      <SectionTitle title="Password" description="Choose a new password for signing in. Use at least 8 characters." />
       <form onSubmit={handleChangePassword} className="max-w-md space-y-4">
         {passwordField('newPassword', 'New password', newPassword, setNewPassword, showNewPassword, () => setShowNewPassword(!showNewPassword), { minLength: 6, autoComplete: 'new-password' })}
         {passwordField('confirmPassword', 'Type it again', confirmPassword, setConfirmPassword, showConfirmPassword, () => setShowConfirmPassword(!showConfirmPassword), { autoComplete: 'new-password' })}

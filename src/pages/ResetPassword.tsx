@@ -36,8 +36,8 @@ export default function ResetPassword() {
     e.preventDefault();
     setError('');
 
-    if (password.length < 6) {
-      setError('Use at least 6 characters.');
+    if (password.length < 8) {
+      setError('Use at least 8 characters.');
       return;
     }
     if (password !== confirmPassword) {
@@ -96,7 +96,7 @@ export default function ResetPassword() {
       ) : (
         <>
           <h1 className="display text-[40px] font-bold leading-[1.05]">Set a new password</h1>
-          <p className="mt-2 text-[15px] text-quiet">Use at least 6 characters. Something you do not use anywhere else is best.</p>
+          <p className="mt-2 text-[15px] text-quiet">Use at least 8 characters. Something you do not use anywhere else is best.</p>
 
           <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-5">
             <PasswordInput

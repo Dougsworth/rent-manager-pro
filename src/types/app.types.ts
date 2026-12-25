@@ -4,6 +4,8 @@ import type { Database } from './database.types';
 export type Profile = Database['public']['Tables']['profiles']['Row'];
 export type Property = Database['public']['Tables']['properties']['Row'];
 export type Unit = Database['public']['Tables']['units']['Row'];
+export type Subscription = Database['public']['Tables']['subscriptions']['Row'];
+export type PlanRequest = Database['public']['Tables']['plan_requests']['Row'];
 export type DbTenant = Database['public']['Tables']['tenants']['Row'];
 export type Invoice = Database['public']['Tables']['invoices']['Row'];
 export type Payment = Database['public']['Tables']['payments']['Row'];
@@ -35,6 +37,8 @@ export interface PaymentProofWithDetails extends PaymentProof {
   tenant_last_name: string;
   invoice_number: string;
   invoice_amount: number;
+  /** Short lived link to the proof image. Null when the file is missing or already reviewed. */
+  view_url: string | null;
 }
 
 // UI-facing joined types
@@ -107,7 +111,6 @@ export interface PublicInvoiceData {
   payment_link: string | null;
   proofs: {
     id: string;
-    image_url: string;
     status: 'pending' | 'approved' | 'rejected';
     reviewer_note: string;
     created_at: string;

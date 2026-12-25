@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { useToast } from "@/components/ui/toast";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { uploadLeaseDocument, getDocumentsForTenant, deleteLeaseDocument } from "@/services/leaseDocuments";
+import { uploadLeaseDocument, getDocumentsForTenant, deleteLeaseDocument, getLeaseDocumentLink } from "@/services/leaseDocuments";
 import { formatDate } from "@/utils/formatDate";
 import type { LeaseDocument } from "@/types/app.types";
 
@@ -20,7 +20,9 @@ export function TenantDocuments({ tenantId, landlordId }: { tenantId: string; la
   const [uploading, setUploading] = useState(false);
   const [docType, setDocType] = useState<'lease' | 'addendum' | 'other'>('lease');
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [preview, setPreview] = useState<LeaseDocument | null>(null);
+  // Files are private, so each view or download asks for a link that expires after a few minutes.
+  const [preview, setPreview] = useState<(LeaseDocument & { link: string }) | null>(null);
+  const [openingId, setOpeningId] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
   const load = async () => {
@@ -43,6 +45,19 @@ export function TenantDocuments({ tenantId, landlordId }: { tenantId: string; la
     } finally {
       setUploading(false);
       if (fileInput.current) fileInput.current.value = '';
+    }
+  };
+
+  const open = async (doc: LeaseDocument, how: 'view' | 'download') => {
+    setOpeningId(doc.id);
+    try {
+      const link = await getLeaseDocumentLink(doc.storage_path);
+      if (how === 'view') setPreview({ ...doc, link });
+      else window.open(link, '_blank', 'noopener,noreferrer');
+    } catch {
+      toast('That document did not open. Check your connection and try again.', 'error');
+    } finally {
+      setOpeningId(null);
     }
   };
 
@@ -82,8 +97,8 @@ export function TenantDocuments({ tenantId, landlordId }: { tenantId: string; la
                   <p className="text-[13.5px] text-quiet">{docTypeLabels[doc.document_type] ?? doc.document_type}, {size(doc.file_size)}, {formatDate(doc.created_at)}</p>
                 </div>
                 <div className="flex gap-1">
-                  <Button variant="ghost" size="sm" onClick={() => setPreview(doc)}>View</Button>
-                  <a href={doc.file_url} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center px-3 text-sm font-semibold text-shell hover:bg-secondary">Download</a>
+                  <Button variant="ghost" size="sm" onClick={() => open(doc, 'view')} disabled={openingId === doc.id}>{openingId === doc.id ? 'Opening' : 'View'}</Button>
+                  <Button variant="ghost" size="sm" onClick={() => open(doc, 'download')} disabled={openingId === doc.id}>Download</Button>
                   <Button variant="ghost" size="sm" className="text-late" onClick={() => remove(doc)} disabled={deletingId === doc.id}>{deletingId === doc.id ? 'Deleting' : 'Delete'}</Button>
                 </div>
               </li>
@@ -100,10 +115,10 @@ export function TenantDocuments({ tenantId, landlordId }: { tenantId: string; la
               </div>
               <div className="flex-1 overflow-auto bg-ground" style={{ minHeight: '60vh' }}>
                 {preview.file_type === 'application/pdf'
-                  ? <iframe src={preview.file_url} className="h-full w-full" style={{ minHeight: '60vh' }} title={preview.file_name} />
+                  ? <iframe src={preview.link} className="h-full w-full" style={{ minHeight: '60vh' }} title={preview.file_name} />
                   : preview.file_type.startsWith('image/')
-                    ? <img src={preview.file_url} alt={preview.file_name} className="mx-auto max-h-[70vh] max-w-full object-contain p-4" />
-                    : <p className="p-6 text-quiet">This file type cannot be previewed. <a className="font-semibold text-shell underline" href={preview.file_url} target="_blank" rel="noopener noreferrer">Download it</a> to view.</p>}
+                    ? <img src={preview.link} alt={preview.file_name} className="mx-auto max-h-[70vh] max-w-full object-contain p-4" />
+                    : <p className="p-6 text-quiet">This file type cannot be previewed. <a className="font-semibold text-shell underline" href={preview.link} target="_blank" rel="noopener noreferrer">Download it</a> to view.</p>}
               </div>
             </div>
           )}

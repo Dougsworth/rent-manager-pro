@@ -74,6 +74,7 @@ export interface Database {
           landlord_id: string;
           name: string;
           address: string;
+          kind: 'rental' | 'strata';
           created_at: string;
           updated_at: string;
         };
@@ -82,11 +83,52 @@ export interface Database {
           landlord_id: string;
           name: string;
           address?: string;
+          kind?: 'rental' | 'strata';
         };
         Update: {
           name?: string;
           address?: string;
+          kind?: 'rental' | 'strata';
         };
+        Relationships: [];
+      };
+      subscriptions: {
+        Row: {
+          landlord_id: string;
+          plan: 'free' | 'landlord' | 'manager' | 'strata' | 'lender';
+          status: 'active' | 'trial' | 'past_due' | 'cancelled';
+          billing: 'monthly' | 'yearly';
+          cap_override: number | null;
+          trial_ends_on: string | null;
+          renews_on: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      plan_requests: {
+        Row: {
+          id: string;
+          landlord_id: string;
+          plan: 'landlord' | 'manager' | 'strata' | 'lender';
+          billing: 'monthly' | 'yearly';
+          quoted_jmd: number;
+          usage: Record<string, unknown>;
+          note: string;
+          status: 'new' | 'invoiced' | 'paid' | 'cancelled';
+          created_at: string;
+        };
+        Insert: {
+          landlord_id: string;
+          plan: 'landlord' | 'manager' | 'strata' | 'lender';
+          billing?: 'monthly' | 'yearly';
+          quoted_jmd: number;
+          usage?: Record<string, unknown>;
+          note?: string;
+        };
+        Update: never;
         Relationships: [];
       };
       units: {
@@ -241,6 +283,7 @@ export interface Database {
           tenant_id: string;
           landlord_id: string;
           image_url: string;
+          storage_path: string | null;
           status: 'pending' | 'approved' | 'rejected';
           reviewer_note: string;
           created_at: string;
@@ -252,6 +295,7 @@ export interface Database {
           tenant_id: string;
           landlord_id: string;
           image_url: string;
+          storage_path?: string | null;
           status?: 'pending' | 'approved' | 'rejected';
           reviewer_note?: string;
         };

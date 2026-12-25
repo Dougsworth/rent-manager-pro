@@ -13,16 +13,17 @@ export async function getProperties(landlordId: string): Promise<PropertyWithUni
   return (properties ?? []) as unknown as PropertyWithUnits[];
 }
 
-export async function createProperty(landlordId: string, name: string, address: string) {
+export async function createProperty(landlordId: string, name: string, address: string, kind: 'rental' | 'strata' = 'rental') {
   const { data, error } = await supabase
     .from('properties')
-    .insert({ landlord_id: landlordId, name, address })
+    // Leave kind out for rentals so this still works before the strata column exists.
+    .insert(kind === 'strata' ? { landlord_id: landlordId, name, address, kind } : { landlord_id: landlordId, name, address })
     .select()
     .single();
 
   if (error) throw error;
 
-  logActivity(landlordId, 'property_created', 'property', `Created property "${name}"`, (data as any).id);
+  logActivity(landlordId, 'property_created', 'property', `Created ${kind === 'strata' ? 'strata complex' : 'property'} "${name}"`, (data as any).id);
 
   return data;
 }

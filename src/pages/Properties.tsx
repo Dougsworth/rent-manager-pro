@@ -12,6 +12,7 @@ import {
   getPropertyOccupancy,
 } from '@/services/properties';
 import { createPropertySchema, createUnitSchema } from '@/schemas';
+import { usePlan } from '@/hooks/usePlan';
 import type { PropertyWithUnits } from '@/types/app.types';
 import { PageHeader } from '@/components/PageHeader';
 import { EmptyState } from '@/components/EmptyState';
@@ -69,6 +70,7 @@ export default function Properties() {
   const { user } = useAuth();
   const { toast } = useToast();
 
+  const plan = usePlan();
   const [properties, setProperties] = useState<PropertyWithUnits[]>([]);
   const [occupancy, setOccupancy] = useState<OccupancyMap>(new Map());
   const [loading, setLoading] = useState(true);
@@ -163,6 +165,9 @@ export default function Properties() {
     const result = createUnitSchema.safeParse({ name: newUnitName, rentAmount: newUnitRent });
     if (!result.success) { setUnitError(result.error.issues[0].message); return; }
 
+    const overLimit = plan.blocked('unit');
+    if (overLimit) { setUnitError(`${overLimit} Open Settings, then Plan.`); return; }
+
     setAddingUnit(true);
     try {
       await createUnit(propertyId, newUnitName.trim(), parseInt(newUnitRent));
@@ -170,6 +175,7 @@ export default function Properties() {
       setNewUnitRent('');
       setShowAddUnitFor(null);
       toast('Unit added.', 'success');
+      plan.refresh();
       await loadData();
     } catch (err) {
       console.error('Failed to add unit:', err);
@@ -308,6 +314,11 @@ export default function Properties() {
                     <p className="mt-0.5 text-[13.5px] text-quiet">
                       {[property.address, occupancyWords(occupied, units.length), units.length > 0 ? `${formatMoney(propertyRent)} a month` : null].filter(Boolean).join('. ')}
                     </p>
+                    {property.kind === 'strata' && (
+                      <p className="mt-0.5 text-[13.5px] text-quiet">
+                        Strata complex. Fees, levies and arrears are on the <Link to="/strata" className="text-shell underline">Strata page</Link>.
+                      </p>
+                    )}
                   </div>
                   <div className="-mr-3 flex shrink-0">
                     <Button
